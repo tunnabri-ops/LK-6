@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LK-6 — professional writing studio</title>
+<style>
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:880px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+textarea,input{width:100%;box-sizing:border-box;padding:.6rem;border:1px solid #8886;border-radius:8px;font:inherit}
+button{padding:.55rem 1.1rem;border-radius:8px;border:1px solid #8886;cursor:pointer;font:inherit;margin:.4rem .3rem .4rem 0}
+pre{white-space:pre-wrap;background:#8882;padding:1rem;border-radius:8px;overflow:auto}
+.score{font-size:2.2rem;font-weight:700}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<h1>LK-6</h1>
+<p>Score, clean and structure professional posts in your own voice. Everything runs locally; nothing you type leaves this machine, and no text is invented for you.</p>
+<h2>Draft check</h2>
+<textarea id="draft" rows="9" placeholder="Paste a post draft here..."></textarea>
+<div><button onclick="analyse()">Analyse</button><button onclick="clean()">Clean stock phrases</button></div>
+<div id="result"></div>
+<h2>Drafts from your notes</h2>
+<div class="grid">
+<label>Topic<input id="topic" placeholder="remote hiring"></label>
+<label>Audience<input id="audience" placeholder="early-stage founders"></label>
+</div>
+<label>Your real points, one per line<textarea id="points" rows="4" placeholder="We cut screening from 3 weeks to 6 days&#10;Work samples beat CV keywords"></textarea></label>
+<button onclick="variants()">Build 3 drafts</button>
+<pre id="variantsOut"></pre>
+<h2>Publishing cadence</h2>
+<label>Content pillars, comma separated<input id="pillars" placeholder="hiring, engineering, product"></label>
+<button onclick="plan()">Build 4-week plan</button>
+<pre id="planOut"></pre>
+<script>
+const post=async(url,body)=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(j.error)throw new Error(j.error);return j};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function analyse(){try{const r=await post('/api/analyse',{text:draft.value});
+result.innerHTML=`<p class="score">${r.score}/100</p><p>${r.stats.characters}/${r.stats.limit} characters · ${r.stats.words} words · readability ${r.readability.flesch} (${esc(r.readability.label)})</p><ul>${r.suggestions.map(s=>`<li>${esc(s)}</li>`).join('')||'<li>Nothing to fix.</li>'}</ul>`}catch(e){result.textContent=e.message}}
+async function clean(){try{const r=await post('/api/clean',{text:draft.value});draft.value=r.text;
+result.innerHTML=`<p>Score ${r.before} → ${r.after}. Changes:</p><ul>${r.changes.map(c=>`<li>${esc(c)}</li>`).join('')||'<li>None needed.</li>'}</ul>`}catch(e){result.textContent=e.message}}
+async function variants(){try{const r=await post('/api/variants',{topic:topic.value,audience:audience.value,points:points.value.split('\n')});
+variantsOut.textContent=r.map(d=>`--- ${d.format} (score ${d.analysis.score}) ---\n${d.text}`).join('\n\n')}catch(e){variantsOut.textContent=e.message}}
+async function plan(){try{const r=await post('/api/plan',{pillars:pillars.value.split(','),weeks:4,postsPerWeek:3});
+planOut.textContent=r.markdown}catch(e){planOut.textContent=e.message}}
+</script></body></html>
