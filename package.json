@@ -1,0 +1,11 @@
+{
+  "name": "lk-6",
+  "version": "1.0.0",
+  "description": "Write professional posts in your own voice: draft scoring, stock-phrase cleaning, variants from your own notes, headline options, comment drafts and a publishing cadence. Offline, zero dependencies, no invented facts.",
+  "license": "MIT",
+  "main": "src/core.js",
+  "bin": { "lk-6": "bin/lk-6.js" },
+  "scripts": { "start": "node bin/lk-6.js serve", "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "keywords": ["writing", "linkedin", "professional", "draft", "readability", "content-calendar", "mcp", "zero-dependency"]
+}
